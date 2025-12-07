@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nutri.ai — Smart Nutrition</title>
+  <meta name="description" content="Nutri.ai offers recipes, nutrition tips, and simple tools to support healthy eating." />
+  <style>
+    :root {
+      --green: #2e7d32;
+      --accent: #ff7043;
+      --bg: #f7f9f8;
+      --text: #1d1d1f;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { display:flex; justify-content:space-between; align-items:center; padding:1rem; background:var(--card); border-bottom:1px solid var(--border); }
+    nav a { margin-left:1rem; text-decoration:none; color:var(--text); font-weight:600; }
+    nav a:hover { color:var(--green); }
+    .container { max-width:1000px; margin:0 auto; padding:1rem; }
+    .hero { background:linear-gradient(135deg,#e8f5e9,#fbe9e7); padding:2rem; border-radius:12px; }
+    .grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .card-content { padding:1rem; }
+    .article { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1rem; margin-bottom:1rem; }
+    footer { text-align:center; padding:1rem; color:var(--muted); }
+    .button { background:var(--green); color:#fff; padding:0.6rem 1rem; border:none; border-radius:8px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nutri.ai</h1>
+    <nav>
+      <a href="#/">Home</a>
+      <a href="#/recipes">Recipes</a>
+      <a href="#/blog">Blog</a>
+      <a href="#/tools">Tools</a>
+      <a href="#/contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <footer>
+    <p>© <span id="year"></span> Nutri.ai — General wellness info only.</p>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const recipes = [
+      {title:"Protein Omelette",summary:"Eggs, spinach, tomatoes.",tags:["breakfast","protein"]},
+      {title:"Chickpea Salad",summary:"Chickpeas, cucumbers, tahini.",tags:["lunch","vegan"]},
+      {title:"Oats Bowl",summary:"Oats with fruit and nuts.",tags:["breakfast","whole-grain"]}
+    ];
+
+    const posts = [
+      {title:"Balance Your Plate",date:"2025-12-01",summary:"Checklist for everyday meals."},
+      {title:"Fiber Basics",date:"2025-11-20",summary:"Helps digestion and fullness."},
+      {title:"Protein Basics",date:"2025-11-12",summary:"Supports body maintenance."}
+    ];
+
+    const routes = {
+      '/': homePage,
+      '/recipes': recipesPage,
+      '/blog': blogPage,
+      '/tools': toolsPage,
+      '/contact': contactPage
+    };
+
+    function router(){
+      const path=(location.hash||'#/').slice(1);
+      const view=routes[path]||homePage;
+      const app=document.getElementById('app');
+      app.innerHTML='';
+      app.appendChild(view());
+    }
+    window.addEventListener('hashchange',router);
+    window.addEventListener('DOMContentLoaded',router);
+
+    function homePage(){
+      const div=document.createElement('div');
+      div.innerHTML=`
+        <div class="hero">
+          <h2>Eat well, feel better.</h2>
+          <p>Nutri.ai shares recipes, nutrition tips, and tools for healthy living.</p>
+        </div>
+        <h3>Featured Recipes</h3>
+        <div class="grid">${recipes.map(r=>`
+          <div class="card"><div class="card-content"><h4>${r.title}</h4><p>${r.summary}</p></div></div>`).join('')}</div>
+        <h3>Latest Posts</h3>
+        ${posts.map(p=>`<div class="article"><h4>${p.title}</h4><small>${p.date}</small><p>${p.summary}</p></div>`).join('')}
+      `;
+      return div;
+    }
+
+    function recipesPage(){
+      const div=document.createElement('div');
+      div.innerHTML=`<h2>Recipes</h2>
+        <div class="grid">${recipes.map(r=>`
+          <div class="card"><div class="card-content"><h4>${r.title}</h4><p>${r.summary}</p></div></div>`).join('')}</div>`;
+      return div;
+    }
+
+    function blogPage(){
+      const div=document.createElement('div');
+      div.innerHTML=`<h2>Blog</h2>
+        ${posts.map(p=>`<div class="article"><h4>${p.title}</h4><small>${p.date}</small><p>${p.summary}</p></div>`).join('')}`;
+      return div;
+    }
+
+    function toolsPage(){
+      const div=document.createElement('div');
+      div.innerHTML=`<h2>Tools</h2>
+        <div class="article">
+          <h3>BMI Calculator</h3>
+          <label>Height (cm)</label><input id="h" type="number"/>
+          <label>Weight (kg)</label><input id="w" type="number"/>
+          <button class="button" id="calc">Calculate</button>
+          <div id="res"></div>
+        </div>`;
+      div.querySelector('#calc').onclick=()=>{
+        const h=parseFloat(div.querySelector('#h').value);
+        const w=parseFloat(div.querySelector('#w').value);
+        if(!h||!w){div.querySelector('#res').textContent="Enter both values";return;}
+        const bmi=w/Math.pow(h/100,2);
+        div.querySelector('#res').textContent="BMI: "+bmi.toFixed(1);
+      };
+      return div;
+    }
+
+    function contactPage(){
+      const div=document.createElement('div');
+      div.innerHTML=`<h2>Contact</h2>
+        <div class="article">
+          <p>Email us at: info@nutri.ai (placeholder)</p>
+        </div>`;
+      return div;
+    }
+  </script>
+</body>
+</html>
